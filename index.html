@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Camino de las Emociones - 2 Jugadores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #fff;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .player {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .player1 { border-color: #ff6b6b; }
+        .player2 { border-color: #4ecdc4; }
+
+        .current-player {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .dice-section {
+            text-align: center;
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+
+        .dice-container {
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            margin: 20px;
+        }
+
+        .dice-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.1s;
+        }
+
+        .dice-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .dice-face.front { transform: rotateY(0deg) translateZ(50px); }
+        .dice-face.back { transform: rotateY(180deg) translateZ(50px); }
+        .dice-face.right { transform: rotateY(90deg) translateZ(50px); }
+        .dice-face.left { transform: rotateY(-90deg) translateZ(50px); }
+        .dice-face.top { transform: rotateX(90deg) translateZ(50px); }
+        .dice-face.bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+        .dice-rolling {
+            animation: diceRoll 1s ease-out;
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            25% { transform: rotateX(180deg) rotateY(180deg) rotateZ(90deg); }
+            50% { transform: rotateX(360deg) rotateY(90deg) rotateZ(180deg); }
+            75% { transform: rotateX(180deg) rotateY(270deg) rotateZ(270deg); }
+            100% { transform: rotateX(0deg) rotateY(0deg) rotateZ(360deg); }
+        }
+
+        .dice {
+            font-size: 1.2em;
+            margin: 20px;
+            display: inline-block;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        button:hover, button:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-color: white;
+            outline: none;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            text-align: center;
+            padding: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .cell .emoji {
+            font-size: 2em;
+        }
+
+        .cell:hover, .cell:focus {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            outline: none;
+        }
+
+        .start { background: #4CAF50; border-color: #45a049; }
+        .finish { background: #f44336; border-color: #da190b; }
+        .special { background: #ff9800; border-color: #e68900; }
+        .emotion { background: #9c27b0; border-color: #7b1fa2; }
+        .penalty { background: #795548; border-color: #5d4037; }
+
+        .message-area {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 100px;
+            border: 2px solid #fff;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .screen-reader-text {
+            position: absolute;
+            left: -10000px;
+            top: auto;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        .player-piece {
+            display: inline-block;
+            margin: 2px;
+            border: 2px solid white;
+            background: transparent;
+            border-radius: 50%;
+            padding: 2px;
+            position: absolute;
+            font-size: 1.5em;
+        }
+
+        .piece1 {
+            color: #ff6b6b;
+            top: 5px;
+            left: 5px;
+        }
+
+        .piece2 {
+            color: #4ecdc4;
+            bottom: 5px;
+            right: 5px;
+        }
+
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .firework-explosion {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1001;
+            font-size: 2em;
+            animation: explode 2s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fireworkRise {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-400px);
+                opacity: 0;
+            }
+        }
+
+        .turn-indicator {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛤️ El Camino de las Emociones 🎭</h1>
+        
+        <div class="turn-indicator" id="turnIndicator">
+            Turno del Jugador 1 🎯
+        </div>
+
+        <div class="game-info">
+            <div class="player-info">
+                <div class="player player1" id="player1Info">
+                    <h3>🎭 Jugador 1</h3>
+                    <p>Posición: <span id="pos1">Inicio</span></p>
+                    <p>Casilla: <span id="cell1">0</span></p>
+                    <p>Retos completados: <span id="challenges1">0</span></p>
+                </div>
+                <div class="player player2" id="player2Info">
+                    <h3>🎪 Jugador 2</h3>
+                    <p>Posición: <span id="pos2">Inicio</span></p>
+                    <p>Casilla: <span id="cell2">0</span></p>
+                    <p>Retos completados: <span id="challenges2">0</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dice-section">
+            <div class="dice-container">
+                <div class="dice-3d" id="dice3D">
+                    <div class="dice-face front">⚀</div>
+                    <div class="dice-face back">⚁</div>
+                    <div class="dice-face right">⚂</div>
+                    <div class="dice-face left">⚃</div>
+                    <div class="dice-face top">⚄</div>
+                    <div class="dice-face bottom">⚅</div>
+                </div>
+            </div>
+            <div class="dice" id="diceDisplay" aria-label="Resultado del dado">Presiona para lanzar</div>
+            <div id="diceResult" aria-live="polite"></div>
+        </div>
+
+        <div class="controls">
+            <button id="rollDice" onclick="rollDice()" aria-describedby="rollDiceHelp">
+                🎲 Lanzar Dado
+            </button>
+            <button onclick="restartGame()" aria-describedby="restartHelp">
+                🔄 Reiniciar Juego
+            </button>
+        </div>
+
+        <div class="screen-reader-text">
+            <span id="rollDiceHelp">Presiona para lanzar el dado y avanzar</span>
+            <span id="restartHelp">Presiona para reiniciar el juego</span>
+        </div>
+
+        <div class="board" id="gameBoard" role="grid" aria-label="Tablero de juego">
+        </div>
+
+        <div class="message-area" id="messageArea" aria-live="polite" role="status">
+            <h3>📢 Mensajes del Juego</h3>
+            <p>¡Bienvenidos! El Jugador 1 comienza. Presiona "Lanzar Dado" para empezar.</p>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Instrucciones</h3>
+            <p><strong>Navegación:</strong> Usa Tab para moverte entre controles, Enter o Espacio para activar botones. R para reiniciar.</p>
+            <p><strong>1.</strong> Los jugadores se turnan para lanzar el dado.</p>
+            <p><strong>2.</strong> Cada jugador avanza el número de casillas indicado por el dado.</p>
+            <p><strong>3.</strong> Si caes en una casilla normal, tu turno termina.</p>
+            <p><strong>4.</strong> Si caes en una casilla con emoción, realiza el reto emocional.</p>
+            <p><strong>5.</strong> Si caes en una casilla especial, sigue la instrucción escrita.</p>
+            <p><strong>6.</strong> El primer jugador en llegar a la meta gana.</p>
+            <p><strong>7.</strong> ¡Disfruta descubriendo y expresando tus emociones!</p>
+        </div>
+    </div>
+
+    <script>
+        // Configuración del juego
+        const gameState = {
+            players: [
+                { id: 1, position: 0, completedChallenges: 0, color: '#ff6b6b', piece: '♜' },
+                { id: 2, position: 0, completedChallenges: 0, color: '#4ecdc4', piece: '♖' }
+            ],
+            currentPlayer: 0,
+            diceValue: 0,
+            gameEnded: false,
+            isProcessingTurn: false
+        };
+
+        // Definición de las casillas
+        const boardCells = [
+            { id: 0, type: 'start', content: '<span class="emoji">🏁</span> INICIO', description: 'Casilla de inicio' },
+            { id: 1, type: 'normal', content: '1', description: 'Casilla vacía' },
+            { id: 2, type: 'normal', content: '2', description: 'Casilla vacía' },
+            { id: 3, type: 'normal', content: '3', description: 'Casilla vacía' },
+            { id: 4, type: 'special', content: '4 <span class="emoji">⚡</span>', description: 'Avanza a la casilla 16' },
+            { id: 5, type: 'emotion', content: '5 <span class="emoji">😄</span>', description: 'Cuenta una experiencia feliz que hayas tenido esta semana.' },
+            { id: 6, type: 'normal', content: '6', description: 'Casilla vacía' },
+            { id: 7, type: 'normal', content: '7', description: 'Casilla vacía' },
+            { id: 8, type: 'normal', content: '8', description: 'Casilla vacía' },
+            { id: 9, type: 'penalty', content: '9 <span class="emoji">⚠️</span>', description: 'Tarjeta de penitencia' },
+            { id: 10, type: 'emotion', content: '10 <span class="emoji">😢</span>', description: '¿Qué te pone triste? ¿Qué haces para sentirte mejor?' },
+            { id: 11, type: 'normal', content: '11', description: 'Casilla vacía' },
+            { id: 12, type: 'normal', content: '12', description: 'Casilla vacía' },
+            { id: 13, type: 'normal', content: '13', description: 'Casilla vacía' },
+            { id: 14, type: 'special', content: '14 <span class="emoji">⚡</span>', description: 'Avanza a la casilla 24' },
+            { id: 15, type: 'emotion', content: '15 <span class="emoji">😠</span>', description: '¿Qué haces cuando te enojas? ¿Cómo podrías calmarte sin lastimar?' },
+            { id: 16, type: 'normal', content: '16', description: 'Casilla vacía' },
+            { id: 17, type: 'normal', content: '17', description: 'Casilla vacía' },
+            { id: 18, type: 'penalty', content: '18 <span class="emoji">⚠️</span>', description: 'Tarjeta de penitencia' },
+            { id: 19, type: 'normal', content: '19', description: 'Casilla vacía' },
+            { id: 20, type: 'emotion', content: '20 <span class="emoji">😰</span>', description: 'Imita cómo te sientes cuando tienes miedo y di qué te tranquiliza.' },
+            { id: 21, type: 'normal', content: '21', description: 'Casilla vacía' },
+            { id: 22, type: 'special', content: '22 <span class="emoji">⬅️</span>', description: 'Devuélvete 5 casillas' },
+            { id: 23, type: 'normal', content: '23', description: 'Casilla vacía' },
+            { id: 24, type: 'normal', content: '24', description: 'Casilla vacía' },
+            { id: 25, type: 'emotion', content: '25 <span class="emoji">💝</span>', description: 'Dile algo bonito a tu compañero de juego.' },
+            { id: 26, type: 'special', content: '26 <span class="emoji">⚡</span>', description: 'Avanza 2 casillas' },
+            { id: 27, type: 'normal', content: '27', description: 'Casilla vacía' },
+            { id: 28, type: 'normal', content: '28', description: 'Casilla vacía' },
+            { id: 29, type: 'normal', content: '29', description: 'Casilla vacía' },
+            { id: 30, type: 'emotion', content: '30 <span class="emoji">😄</span>', description: 'Cuéntanos un chiste' },
+            { id: 31, type: 'finish', content: '<span class="emoji">🏆</span> META', description: '¡Felicitaciones por completar este recorrido emocional!' }
+        ];
+
+        // Función para crear el tablero
+        function createBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+
+            boardCells.forEach(cell => {
+                const cellElement = document.createElement('div');
+                cellElement.className = `cell ${cell.type}`;
+                cellElement.id = `cell-${cell.id}`;
+                cellElement.innerHTML = cell.content;
+                cellElement.setAttribute('role', 'gridcell');
+                cellElement.setAttribute('aria-label', `Casilla ${cell.id}: ${cell.description}`);
+                cellElement.setAttribute('tabindex', '0');
+                
+                cellElement.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        speakText(`Casilla ${cell.id}: ${cell.description}`);
+                    }
+                });
+
+                board.appendChild(cellElement);
+            });
+
+            updatePlayerPositions();
+        }
+
+        // Función para actualizar posiciones de jugadores
+        function updatePlayerPositions() {
+            // Limpiar fichas anteriores
+            document.querySelectorAll('.player-piece').forEach(piece => piece.remove());
+
+            // Colocar fichas de ambos jugadores
+            gameState.players.forEach((player, index) => {
+                const cellElement = document.getElementById(`cell-${player.position}`);
+                if (cellElement) {
+                    const piece = document.createElement('span');
+                    piece.className = `player-piece piece${player.id}`;
+                    piece.setAttribute('aria-label', `Ficha del Jugador ${player.id}`);
+                    piece.textContent = player.piece;
+                    piece.style.color = player.color;
+                    cellElement.appendChild(piece);
+                }
+
+                // Actualizar información del jugador
+                document.getElementById(`pos${player.id}`).textContent = 
+                    player.position === 0 ? 'Inicio' : 
+                    player.position === 31 ? 'Meta' : 
+                    `Casilla ${player.position}`;
+                document.getElementById(`cell${player.id}`).textContent = player.position;
+                document.getElementById(`challenges${player.id}`).textContent = player.completedChallenges;
+            });
+
+            // Actualizar indicador visual del jugador actual
+            document.getElementById('player1Info').classList.toggle('current-player', gameState.currentPlayer === 0);
+            document.getElementById('player2Info').classList.toggle('current-player', gameState.currentPlayer === 1);
+
+            // Actualizar indicador de turno
+            document.getElementById('turnIndicator').textContent = 
+                `Turno del Jugador ${gameState.currentPlayer + 1} 🎯`;
+        }
+
+        // Función para lanzar el dado
+        function rollDice() {
+            if (gameState.gameEnded || gameState.isProcessingTurn) return;
+
+            gameState.isProcessingTurn = true;
+            const diceValue = Math.floor(Math.random() * 6) + 1;
+            gameState.diceValue = diceValue;
+
+            const dice3D = document.getElementById('dice3D');
+            const diceDisplay = document.getElementById('diceDisplay');
+            
+            // Agregar clase de animación
+            dice3D.classList.add('dice-rolling');
+            diceDisplay.textContent = 'Rodando...';
+            
+            // Rotaciones para mostrar la cara correcta
+            const rotations = [
+                { x: 0, y: 0, z: 0 },      // 1 (front)
+                { x: 0, y: 180, z: 0 },    // 2 (back)
+                { x: 0, y: 90, z: 0 },     // 3 (right)
+                { x: 0, y: -90, z: 0 },    // 4 (left)
+                { x: -90, y: 0, z: 0 },    // 5 (top)
+                { x: 90, y: 0, z: 0 }      // 6 (bottom)
+            ];
+            
+            // Después de la animación, mostrar el resultado
+            setTimeout(() => {
+                dice3D.classList.remove('dice-rolling');
+                const rotation = rotations[diceValue - 1];
+                dice3D.style.transform = `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg) rotateZ(${rotation.z}deg)`;
+                
+                const currentPlayerNum = gameState.currentPlayer + 1;
+                const resultText = `¡Jugador ${currentPlayerNum} sacó ${diceValue}!`;
+                diceDisplay.textContent = resultText;
+                document.getElementById('diceResult').textContent = resultText;
+                speakText(resultText);
+                
+                movePlayer();
+            }, 1000);
+
+            document.getElementById('rollDice').disabled = true;
+        }
+
+        // Función para mover jugador
+        function movePlayer() {
+            const player = gameState.players[gameState.currentPlayer];
+            const newPosition = Math.min(player.position + gameState.diceValue, 31);
+            
+            player.position = newPosition;
+            updatePlayerPositions();
+
+            const cell = boardCells.find(c => c.id === newPosition);
+            let message = `Jugador ${player.id} avanzó a la casilla ${newPosition}.`;
+
+            if (cell) {
+                message += ` ${cell.description}`;
+                
+                // Procesar efectos especiales
+                switch (cell.type) {
+                    case 'special':
+                        handleSpecialCell(cell.id);
+                        break;
+                    case 'emotion':
+                        player.completedChallenges++;
+                        updatePlayerPositions();
+                        message += ` ¡Reto emocional completado! Llevas ${player.completedChallenges} retos realizados.`;
+                        break;
+                    case 'penalty':
+                        message += ` ¡Tarjeta de penitencia! Sigue las instrucciones.`;
+                        break;
+                    case 'finish':
+                        gameState.gameEnded = true;
+                        message = `🎉 ¡Felicitaciones Jugador ${player.id}! Has ganado el juego con ${player.completedChallenges} retos realizados. Hoy no ganaste solo un juego, ganaste conexión, comprensión y nuevas formas de expresar lo que llevas dentro.`;
+                        document.getElementById('rollDice').disabled = true;
+                        // Activar fuegos artificiales
+                        startFireworks();
+                        break;
+                }
+            }
+
+            document.getElementById('messageArea').innerHTML = `<h3>📢 Mensajes del Juego</h3><p>${message}</p>`;
+            speakText(message);
+
+            // Cambiar de turno después de un breve delay
+            if (!gameState.gameEnded) {
+                setTimeout(() => {
+                    nextTurn();
+                }, 2000);
+            }
+        }
+
+        // Función para cambiar de turno
+        function nextTurn() {
+            gameState.currentPlayer = (gameState.currentPlayer + 1) % 2;
+            gameState.isProcessingTurn = false;
+            updatePlayerPositions();
+            
+            const nextPlayerNum = gameState.currentPlayer + 1;
+            const turnMessage = `Turno del Jugador ${nextPlayerNum}. Presiona lanzar dado para continuar.`;
+            document.getElementById('messageArea').innerHTML += `<p>${turnMessage}</p>`;
+            speakText(turnMessage);
+            
+            document.getElementById('rollDice').disabled = false;
+        }
+
+        // Función para manejar casillas especiales
+        function handleSpecialCell(cellId) {
+            const player = gameState.players[gameState.currentPlayer];
+            let extraMessage = '';
+
+            switch (cellId) {
+                case 4: // Avanza a casilla 16
+                    player.position = 16;
+                    extraMessage = ` ¡Jugador ${player.id} avanza directamente a la casilla 16!`;
+                    break;
+                case 14: // Avanza a casilla 24
+                    player.position = 24;
+                    extraMessage = ` ¡Jugador ${player.id} avanza directamente a la casilla 24!`;
+                    break;
+                case 22: // Retrocede 5 casillas
+                    player.position = Math.max(0, player.position - 5);
+                    extraMessage = ` ¡Jugador ${player.id} retrocede 5 casillas a la posición ${player.position}!`;
+                    break;
+                case 26: // Avanza 2 casillas
+                    player.position = Math.min(31, player.position + 2);
+                    extraMessage = ` ¡Jugador ${player.id} avanza 2 casillas adicionales a la posición ${player.position}!`;
+                    break;
+            }
+
+            if (extraMessage) {
+                updatePlayerPositions();
+                const currentMessage = document.getElementById('messageArea').innerHTML;
+                document.getElementById('messageArea').innerHTML = currentMessage.replace('</p>', extraMessage + '</p>');
+                speakText(extraMessage);
+            }
+        }
+
+        // Función para reiniciar juego
+        function restartGame() {
+            gameState.players = [
+                { id: 1, position: 0, completedChallenges: 0, color: '#ff6b6b', piece: '♜' },
+                { id: 2, position: 0, completedChallenges: 0, color: '#4ecdc4', piece: '♖' }
+            ];
+            gameState.currentPlayer = 0;
+            gameState.diceValue = 0;
+            gameState.gameEnded = false;
+            gameState.isProcessingTurn = false;
+
+            document.getElementById('diceDisplay').textContent = 'Presiona para lanzar';
+            document.getElementById('diceResult').textContent = '';
+            document.getElementById('rollDice').disabled = false;
+
+            // Resetear dado 3D
+            const dice3D = document.getElementById('dice3D');
+            dice3D.classList.remove('dice-rolling');
+            dice3D.style.transform = 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+
+            updatePlayerPositions();
+
+            document.getElementById('messageArea').innerHTML = `<h3>📢 Mensajes del Juego</h3><p>¡Bienvenidos! El Jugador 1 comienza. Presiona "Lanzar Dado" para empezar.</p>`;
+            speakText('Bienvenidos al Camino de las Emociones. Jugador 1 comienza.');
+        }
+
+        // Función para fuegos artificiales
+        function startFireworks() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dda0dd', '#ff7675', '#fd79a8'];
+            const emojis = ['🎉', '🎊', '✨', '🌟', '💫', '🎆', '🎇', '🏆'];
+            
+            // Crear múltiples fuegos artificiales
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createFirework(colors, emojis);
+                }, i * 200);
+            }
+            
+            // Sonido de celebración
+            const winner = gameState.players[gameState.currentPlayer];
+            speakText(`¡Felicitaciones Jugador ${winner.id}! ¡Has ganado! ¡Fuegos artificiales!`);
+        }
+
+        function createFirework(colors, emojis) {
+            // Posición aleatoria en la pantalla
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * (window.innerHeight / 2) + (window.innerHeight / 4);
+            
+            // Crear explosión de emojis
+            const explosion = document.createElement('div');
+            explosion.className = 'firework-explosion';
+            explosion.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            explosion.style.left = x + 'px';
+            explosion.style.top = y + 'px';
+            explosion.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(explosion);
+            
+            // Crear partículas alrededor de la explosión
+            for (let i = 0; i < 12; i++) {
+                createParticle(x, y, colors[Math.floor(Math.random() * colors.length)]);
+            }
+            
+            // Limpiar después de la animación
+            setTimeout(() => {
+                if (explosion.parentNode) {
+                    explosion.parentNode.removeChild(explosion);
+                }
+            }, 2000);
+        }
+
+        function createParticle(x, y, color) {
+            const particle = document.createElement('div');
+            particle.className = 'firework';
+            particle.style.backgroundColor = color;
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            // Movimiento aleatorio
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 100 + 50;
+            const deltaX = Math.cos(angle) * velocity;
+            const deltaY = Math.sin(angle) * velocity;
+            
+            particle.style.animation = `fireworkRise 1.5s ease-out forwards`;
+            particle.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+            
+            document.body.appendChild(particle);
+            
+            // Limpiar partícula
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 1500);
+        }
+
+        // Función para síntesis de voz
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Eventos de teclado para accesibilidad
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'BUTTON') return;
+            
+            switch (e.key) {
+                case ' ':
+                case 'Enter':
+                    if (e.target.classList.contains('cell')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    if (!document.getElementById('rollDice').disabled) {
+                        e.preventDefault();
+                        rollDice();
+                    }
+                    break;
+                case 'r':
+                case 'R':
+                    e.preventDefault();
+                    restartGame();
+                    break;
+                case '1':
+                    // Mostrar info del jugador 1
+                    speakText(`Jugador 1 está en la casilla ${gameState.players[0].position} con ${gameState.players[0].completedChallenges} retos completados`);
+                    break;
+                case '2':
+                    // Mostrar info del jugador 2
+                    speakText(`Jugador 2 está en la casilla ${gameState.players[1].position} con ${gameState.players[1].completedChallenges} retos completados`);
+                    break;
+            }
+        });
+
+        // Inicializar juego
+        document.addEventListener('DOMContentLoaded', () => {
+            createBoard();
+            
+            // Anuncio inicial
+            setTimeout(() => {
+                speakText('Bienvenidos al Camino de las Emociones para 2 jugadores. Usa las teclas Tab para navegar, Enter o Espacio para los botones. Presiona 1 o 2 para escuchar la información de cada jugador. Jugador 1 comienza.');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
